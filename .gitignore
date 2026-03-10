@@ -1,0 +1,13 @@
+target/
+*.class
+*.jar
+*.log
+logs/
+storage/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+HELP.md
+.history-assets/
+build-git-history.sh
