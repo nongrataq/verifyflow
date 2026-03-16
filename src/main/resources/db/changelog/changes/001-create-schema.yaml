@@ -1,0 +1,216 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-schema
+      author: verifyflow
+      changes:
+        # GROUPS
+        - createTable:
+            tableName: groups
+            columns:
+              - column: { name: id, type: BIGSERIAL, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: name, type: VARCHAR(32), constraints: { nullable: false, unique: true } }
+              - column: { name: description, type: VARCHAR(255) }
+              - column: { name: academic_year, type: INT }
+
+        # ROLES
+        - createTable:
+            tableName: roles
+            columns:
+              - column: { name: id, type: BIGSERIAL, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: name, type: VARCHAR(50), constraints: { nullable: false, unique: true } }
+              - column: { name: description, type: VARCHAR(255) }
+
+        # USERS
+        - createTable:
+            tableName: users
+            columns:
+              - column: { name: id, type: BIGSERIAL, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: username, type: VARCHAR(64), constraints: { nullable: false, unique: true } }
+              - column: { name: email, type: VARCHAR(128), constraints: { nullable: false, unique: true } }
+              - column: { name: password_hash, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: first_name, type: VARCHAR(80) }
+              - column: { name: last_name, type: VARCHAR(80) }
+              - column: { name: enabled, type: BOOLEAN, defaultValueBoolean: true, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: group_id, type: BIGINT }
+        - addForeignKeyConstraint:
+            baseTableName: users
+            baseColumnNames: group_id
+            constraintName: fk_users_group
+            referencedTableName: groups
+            referencedColumnNames: id
+            onDelete: SET NULL
+
+        # USER_ROLES (M2M)
+        - createTable:
+            tableName: user_roles
+            columns:
+              - column: { name: user_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: role_id, type: BIGINT, constraints: { nullable: false } }
+        - addPrimaryKey:
+            tableName: user_roles
+            columnNames: user_id, role_id
+            constraintName: pk_user_roles
+        - addForeignKeyConstraint:
+            baseTableName: user_roles
+            baseColumnNames: user_id
+            constraintName: fk_user_roles_user
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: user_roles
+            baseColumnNames: role_id
+            constraintName: fk_user_roles_role
+            referencedTableName: roles
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        # SUBJECTS
+        - createTable:
+            tableName: subjects
+            columns:
+              - column: { name: id, type: BIGSERIAL, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: name, type: VARCHAR(128), constraints: { nullable: false } }
+              - column: { name: description, type: VARCHAR(512) }
+              - column: { name: code, type: VARCHAR(16), constraints: { unique: true } }
+
+        # USER_SUBJECTS (M2M)
+        - createTable:
+            tableName: user_subjects
+            columns:
+              - column: { name: user_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: subject_id, type: BIGINT, constraints: { nullable: false } }
+        - addPrimaryKey:
+            tableName: user_subjects
+            columnNames: user_id, subject_id
+            constraintName: pk_user_subjects
+        - addForeignKeyConstraint:
+            baseTableName: user_subjects
+            baseColumnNames: user_id
+            constraintName: fk_user_subjects_user
+            referencedTableName: users
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: user_subjects
+            baseColumnNames: subject_id
+            constraintName: fk_user_subjects_subject
+            referencedTableName: subjects
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        # TASKS
+        - createTable:
+            tableName: tasks
+            columns:
+              - column: { name: id, type: BIGSERIAL, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: title, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: description, type: TEXT }
+              - column: { name: deadline, type: TIMESTAMP }
+              - column: { name: max_score, type: INT, defaultValueNumeric: 100 }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: subject_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: author_id, type: BIGINT, constraints: { nullable: false } }
+        - addForeignKeyConstraint:
+            baseTableName: tasks
+            baseColumnNames: subject_id
+            constraintName: fk_tasks_subject
+            referencedTableName: subjects
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: tasks
+            baseColumnNames: author_id
+            constraintName: fk_tasks_author
+            referencedTableName: users
+            referencedColumnNames: id
+
+        # SUBMISSIONS
+        - createTable:
+            tableName: submissions
+            columns:
+              - column: { name: id, type: BIGSERIAL, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: task_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: student_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: submitted_at, type: TIMESTAMP, constraints: { nullable: false } }
+              - column: { name: reviewed_at, type: TIMESTAMP }
+              - column: { name: status, type: VARCHAR(20), constraints: { nullable: false } }
+              - column: { name: score, type: INT }
+              - column: { name: notes, type: TEXT }
+        - addForeignKeyConstraint:
+            baseTableName: submissions
+            baseColumnNames: task_id
+            constraintName: fk_submissions_task
+            referencedTableName: tasks
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: submissions
+            baseColumnNames: student_id
+            constraintName: fk_submissions_student
+            referencedTableName: users
+            referencedColumnNames: id
+
+        # ATTACHMENTS
+        - createTable:
+            tableName: attachments
+            columns:
+              - column: { name: id, type: BIGSERIAL, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: submission_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: original_filename, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: stored_filename, type: VARCHAR(255), constraints: { nullable: false } }
+              - column: { name: content_type, type: VARCHAR(100) }
+              - column: { name: size_bytes, type: BIGINT }
+              - column: { name: uploaded_at, type: TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint:
+            baseTableName: attachments
+            baseColumnNames: submission_id
+            constraintName: fk_attachments_submission
+            referencedTableName: submissions
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        # CHECK_RESULTS
+        - createTable:
+            tableName: check_results
+            columns:
+              - column: { name: id, type: BIGSERIAL, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: submission_id, type: BIGINT, constraints: { nullable: false, unique: true } }
+              - column: { name: total_errors, type: INT, constraints: { nullable: false }, defaultValueNumeric: 0 }
+              - column: { name: spelling_errors, type: INT, constraints: { nullable: false }, defaultValueNumeric: 0 }
+              - column: { name: grammar_errors, type: INT, constraints: { nullable: false }, defaultValueNumeric: 0 }
+              - column: { name: style_errors, type: INT, constraints: { nullable: false }, defaultValueNumeric: 0 }
+              - column: { name: text_length, type: INT }
+              - column: { name: language, type: VARCHAR(10) }
+              - column: { name: details, type: TEXT }
+              - column: { name: checked_at, type: TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint:
+            baseTableName: check_results
+            baseColumnNames: submission_id
+            constraintName: fk_check_results_submission
+            referencedTableName: submissions
+            referencedColumnNames: id
+            onDelete: CASCADE
+
+        # COMMENTS
+        - createTable:
+            tableName: comments
+            columns:
+              - column: { name: id, type: BIGSERIAL, constraints: { primaryKey: true, nullable: false } }
+              - column: { name: submission_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: author_id, type: BIGINT, constraints: { nullable: false } }
+              - column: { name: content, type: TEXT, constraints: { nullable: false } }
+              - column: { name: created_at, type: TIMESTAMP, constraints: { nullable: false } }
+        - addForeignKeyConstraint:
+            baseTableName: comments
+            baseColumnNames: submission_id
+            constraintName: fk_comments_submission
+            referencedTableName: submissions
+            referencedColumnNames: id
+            onDelete: CASCADE
+        - addForeignKeyConstraint:
+            baseTableName: comments
+            baseColumnNames: author_id
+            constraintName: fk_comments_author
+            referencedTableName: users
+            referencedColumnNames: id
