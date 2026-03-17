@@ -1,0 +1,113 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-insert-demo-data
+      author: verifyflow
+      changes:
+        # Пароль всех демо-юзеров: "password" (BCrypt)
+        # admin / password
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: name, value: "ИВТ-21" }
+              - column: { name: description, value: "Информатика и вычислительная техника" }
+              - column: { name: academic_year, valueNumeric: 2024 }
+        - insert:
+            tableName: groups
+            columns:
+              - column: { name: name, value: "ПИ-22" }
+              - column: { name: description, value: "Прикладная информатика" }
+              - column: { name: academic_year, valueNumeric: 2024 }
+
+        - insert:
+            tableName: subjects
+            columns:
+              - column: { name: name, value: "Веб-программирование" }
+              - column: { name: description, value: "Spring Framework, Java EE" }
+              - column: { name: code, value: "WEB101" }
+        - insert:
+            tableName: subjects
+            columns:
+              - column: { name: name, value: "Базы данных" }
+              - column: { name: description, value: "SQL, NoSQL, проектирование" }
+              - column: { name: code, value: "DB201" }
+
+        # admin
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: username, value: admin }
+              - column: { name: email, value: admin@verifyflow.local }
+              - column: { name: password_hash, value: "$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa" }
+              - column: { name: first_name, value: "Админ" }
+              - column: { name: last_name, value: "Системный" }
+              - column: { name: enabled, valueBoolean: true }
+              - column: { name: created_at, valueComputed: "CURRENT_TIMESTAMP" }
+        # teacher
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: username, value: teacher }
+              - column: { name: email, value: teacher@verifyflow.local }
+              - column: { name: password_hash, value: "$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa" }
+              - column: { name: first_name, value: "Иван" }
+              - column: { name: last_name, value: "Преподавателев" }
+              - column: { name: enabled, valueBoolean: true }
+              - column: { name: created_at, valueComputed: "CURRENT_TIMESTAMP" }
+        # student
+        - insert:
+            tableName: users
+            columns:
+              - column: { name: username, value: student }
+              - column: { name: email, value: student@verifyflow.local }
+              - column: { name: password_hash, value: "$2a$10$N.zmdr9k7uOCQb376NoUnuTJ8iAt6Z5EHsM8lE9lBOsl7iKTVEFDa" }
+              - column: { name: first_name, value: "Пётр" }
+              - column: { name: last_name, value: "Студентов" }
+              - column: { name: enabled, valueBoolean: true }
+              - column: { name: created_at, valueComputed: "CURRENT_TIMESTAMP" }
+              - column: { name: group_id, valueNumeric: 1 }
+
+        # Привязки ролей (id: admin=1, teacher=2, student=3)
+        - insert:
+            tableName: user_roles
+            columns:
+              - column: { name: user_id, valueNumeric: 1 }
+              - column: { name: role_id, valueNumeric: 3 }  # ROLE_ADMIN
+        - insert:
+            tableName: user_roles
+            columns:
+              - column: { name: user_id, valueNumeric: 2 }
+              - column: { name: role_id, valueNumeric: 2 }  # ROLE_TEACHER
+        - insert:
+            tableName: user_roles
+            columns:
+              - column: { name: user_id, valueNumeric: 3 }
+              - column: { name: role_id, valueNumeric: 1 }  # ROLE_STUDENT
+
+        # Привязки предметов
+        - insert:
+            tableName: user_subjects
+            columns:
+              - column: { name: user_id, valueNumeric: 2 }
+              - column: { name: subject_id, valueNumeric: 1 }
+        - insert:
+            tableName: user_subjects
+            columns:
+              - column: { name: user_id, valueNumeric: 2 }
+              - column: { name: subject_id, valueNumeric: 2 }
+        - insert:
+            tableName: user_subjects
+            columns:
+              - column: { name: user_id, valueNumeric: 3 }
+              - column: { name: subject_id, valueNumeric: 1 }
+
+        # Демо-задания
+        - insert:
+            tableName: tasks
+            columns:
+              - column: { name: title, value: "Лабораторная №1: REST API" }
+              - column: { name: description, value: "Разработать REST API для библиотеки книг" }
+              - column: { name: deadline, valueComputed: "CURRENT_TIMESTAMP + INTERVAL '30 days'" }
+              - column: { name: max_score, valueNumeric: 100 }
+              - column: { name: created_at, valueComputed: "CURRENT_TIMESTAMP" }
+              - column: { name: subject_id, valueNumeric: 1 }
+              - column: { name: author_id, valueNumeric: 2 }

@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 002-insert-roles
+      author: verifyflow
+      changes:
+        - insert:
+            tableName: roles
+            columns:
+              - column: { name: name, value: ROLE_STUDENT }
+              - column: { name: description, value: "Студент" }
+        - insert:
+            tableName: roles
+            columns:
+              - column: { name: name, value: ROLE_TEACHER }
+              - column: { name: description, value: "Преподаватель" }
+        - insert:
+            tableName: roles
+            columns:
+              - column: { name: name, value: ROLE_ADMIN }
+              - column: { name: description, value: "Администратор" }
