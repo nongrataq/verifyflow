@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Моя работа')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <p><a th:href="@{/student}">← Назад</a></p>
+    <h1>Работа к заданию: <span th:text="${submission.task.title}"></span></h1>
+    <p class="muted">
+        Сдано: <span th:text="${#temporals.format(submission.submittedAt,'dd.MM.yyyy HH:mm')}"></span> ·
+        Статус: <span class="badge"strings.toLowerCase(submission.status)}"#strings.toLowerCase(submission.status)}" th:text="${submission.status}"></span> ·
+        Оценка: <span th:text="${submission.score != null ? submission.score : '—'}"></span>
+    </p>
+
+    <section th:if="${submission.checkResult != null}" class="check-card">
+        <h2>🔎 Результат проверки LanguageTool</h2>
+        <ul>
+            <li>Всего замечаний: <strong th:text="${submission.checkResult.totalErrors}"></strong></li>
+            <li>Орфография: <strong th:text="${submission.checkResult.spellingErrors}"></strong></li>
+            <li>Грамматика: <strong th:text="${submission.checkResult.grammarErrors}"></strong></li>
+            <li>Стилистика: <strong th:text="${submission.checkResult.styleErrors}"></strong></li>
+        </ul>
+    </section>
+
+    <section>
+        <h2>Файлы</h2>
+        <ul>
+            <li th:each="a : ${submission.attachments}">
+                <a th:href="@{'/files/' + ${a.id}}" th:text="${a.originalFilename}"></a>
+                <small class="muted" th:text="${'(' + a.contentType + ', ' + a.sizeBytes + ' Б)'}"></small>
+            </li>
+        </ul>
+    </section>
+
+    <section th:if="${submission.notes}">
+        <h2>Комментарий студента</h2>
+        <p th:text="${submission.notes}"></p>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
