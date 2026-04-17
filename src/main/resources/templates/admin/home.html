@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Администрирование')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4">
+    <h1 class="h3 mb-4">Администрирование</h1>
+
+    <h2 class="h5 mb-3">Пользователи</h2>
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>ID</th><th>Логин</th><th>Email</th><th>ФИО</th><th>Роли</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="u : ${users}">
+                        <td th:text="${u.id}"></td>
+                        <td th:text="${u.username}"></td>
+                        <td th:text="${u.email}"></td>
+                        <td th:text="${u.fullName}"></td>
+                        <td>
+                            <span th:each="r : ${u.roles}" class="badge text-bg-secondary me-1" th:text="${r.name}"></span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <h2 class="h5 mb-3">Предметы</h2>
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item px-0" th:each="s : ${subjects}" th:text="${s.name + ' (' + s.code + ')'}"></li>
+                    </ul>
+                    <form th:action="@{/admin/subjects}" method="post" class="row g-2">
+                        <div class="col-12"><input name="name" class="form-control" placeholder="Название" required></div>
+                        <div class="col-12"><input name="code" class="form-control" placeholder="Код (напр. WEB102)" required></div>
+                        <div class="col-12"><input name="description" class="form-control" placeholder="Описание"></div>
+                        <div class="col-12"><button class="btn btn-outline-primary w-100" type="submit">Добавить предмет</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <h2 class="h5 mb-3">Группы</h2>
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item px-0" th:each="g : ${groups}"
+                            th:text="${g.name + (g.academicYear != null ? ' (' + g.academicYear + ')' : '')}"></li>
+                    </ul>
+                    <form th:action="@{/admin/groups}" method="post" class="row g-2">
+                        <div class="col-12"><input name="name" class="form-control" placeholder="Название" required></div>
+                        <div class="col-12"><input name="description" class="form-control" placeholder="Описание"></div>
+                        <div class="col-12"><input name="year" type="number" class="form-control" placeholder="Год" min="2000" max="2100"></div>
+                        <div class="col-12"><button class="btn btn-outline-primary w-100" type="submit">Добавить группу</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h5 mt-4 mb-3">Журнал действий</h2>
+    <p class="text-muted small">События пишутся в MongoDB: входы, сдачи работ, проверки.</p>
+    <div th:if="${#lists.isEmpty(auditEvents)}" class="empty-state">
+        <span class="emoji">🗒️</span>
+        <p class="mb-0 text-muted">Журнал пуст или MongoDB сейчас недоступна.</p>
+    </div>
+    <div th:unless="${#lists.isEmpty(auditEvents)}" class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Время</th><th>Действие</th><th>Пользователь</th><th>Детали</th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="e : ${auditEvents}">
+                        <td class="text-nowrap small" th:text="${e.createdAtText}">—</td>
+                        <td><span class="badge text-bg-light" th:text="${e.action}"></span></td>
+                        <td th:text="${e.username}"></td>
+                        <td class="small text-muted" th:text="${e.details}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
