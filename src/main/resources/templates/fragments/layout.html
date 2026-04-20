@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title th:text="${title} + ' | VerifyFlow'">VerifyFlow</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+
+<nav th:fragment="navbar" class="navbar">
+    <div class="navbar-brand">
+        <a th:href="@{/dashboard}">📝 VerifyFlow</a>
+    </div>
+    <div class="navbar-menu" sec:authorize="isAuthenticated()">
+        <span sec:authorize="hasRole('STUDENT')"><a th:href="@{/student}">Мои работы</a></span>
+        <span sec:authorize="hasAnyRole('TEACHER','ADMIN')"><a th:href="@{/teacher}">Задания</a></span>
+        <span sec:authorize="hasAnyRole('TEACHER','ADMIN')"><a th:href="@{/teacher/stats}">Статистика</a></span>
+        <span sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Администрирование</a></span>
+        <span class="user-info">
+            <span sec:authentication="name"></span>
+            <form th:action="@{/logout}" method="post" style="display:inline">
+                <button class="btn-link" type="submit">Выход</button>
+            </form>
+        </span>
+    </div>
+</nav>
+
+<footer th:fragment="footer" class="footer">
+    <small>VerifyFlow © 2024–2025 · <a th:href="@{/swagger-ui.html}">API Docs</a></small>
+</footer>
+
+<div th:fragment="scripts">
+    <script th:src="@{/js/app.js}"></script>
+</div>
+
+</body>
+</html>

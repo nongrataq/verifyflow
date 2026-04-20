@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Задание')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-4" style="max-width: 720px">
+    <a class="text-decoration-none" th:href="@{/student}">← Назад</a>
+    <h1 class="h3 my-3" th:text="${task.title}"></h1>
+    <p class="text-muted">
+        Предмет: <span th:text="${task.subject.name}"></span> ·
+        Дедлайн: <span th:text="${task.deadline != null ? #temporals.format(task.deadline,'dd.MM.yyyy HH:mm') : 'без дедлайна'}"></span> ·
+        Макс. балл: <span th:text="${task.maxScore}"></span>
+    </p>
+    <div th:if="${task.description}" class="card border-0 shadow-sm mb-4">
+        <div class="card-body" style="white-space: pre-wrap" th:text="${task.description}"></div>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Сдать работу</h2>
+            <form id="upload-form" enctype="multipart/form-data">
+                <input type="hidden" name="taskId" th:value="${task.id}">
+
+                <div class="mb-3">
+                    <label class="form-label">Комментарий (необязательно)</label>
+                    <textarea name="notes" class="form-control" rows="3" maxlength="2000"></textarea>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Файлы (DOCX / PDF / TXT)</label>
+                    <input type="file" name="files" class="form-control" multiple required
+                           accept=".docx,.pdf,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain">
+                </div>
+
+                <div class="progress progress-thin mb-3" style="display:none">
+                    <div class="progress-bar progress-fill" role="progressbar" style="width: 0"></div>
+                </div>
+                <button class="btn btn-primary" type="submit">📤 Загрузить</button>
+            </form>
+
+            <div id="upload-result" class="alert mt-3" style="display:none"></div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+<script th:src="@{/js/upload.js}"></script>
+</body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Вход')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container py-5" style="max-width: 460px">
+    <h1 class="h3 mb-4">Вход в VerifyFlow</h1>
+
+    <div th:if="${param.error}" class="alert alert-danger">Неверный логин или пароль</div>
+    <div th:if="${param.logout}" class="alert alert-info">Вы вышли из системы</div>
+    <div th:if="${param.registered}" class="alert alert-success">Регистрация прошла. Войдите под своей учёткой.</div>
+    <div th:if="${param.oauth_error}" class="alert alert-danger">Не удалось войти через GitHub. Попробуйте ещё раз.</div>
+    <div th:if="${param.oauth_unavailable}" class="alert alert-warning">Вход через GitHub сейчас не настроен.</div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <form th:action="@{/login}" method="post">
+                <div class="mb-3">
+                    <label class="form-label">Логин или email</label>
+                    <input name="username" type="text" class="form-control" required autofocus>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Пароль</label>
+                    <input name="password" type="password" class="form-control" required>
+                </div>
+                <button class="btn btn-primary w-100" type="submit">Войти</button>
+            </form>
+
+            <div class="text-center text-muted my-3 small">или</div>
+
+            <a class="btn btn-dark w-100" th:href="@{/oauth/github}">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" style="vertical-align: -2px">
+                    <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+                </svg>
+                Войти через GitHub
+            </a>
+        </div>
+    </div>
+
+    <p class="mt-3 mb-0">Нет аккаунта? <a th:href="@{/register}">Зарегистрироваться</a></p>
+
+    <div class="alert alert-light border mt-4 small mb-0">
+        <strong>Демо-доступы</strong> (пароль <code>password</code>):
+        <code>admin</code> · <code>teacher</code> · <code>student</code>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

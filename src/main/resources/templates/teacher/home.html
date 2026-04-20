@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Кабинет преподавателя')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <h1>Кабинет преподавателя</h1>
+    <p>Здравствуйте, <strong th:text="${user.fullName}"></strong>!</p>
+
+    <p>
+        <a class="btn btn-primary" th:href="@{/teacher/tasks/new}">+ Создать задание</a>
+        <a class="btn" th:href="@{/teacher/stats}">📊 Статистика орфографии</a>
+    </p>
+
+    <section>
+        <h2>Мои задания</h2>
+        <div th:if="${#lists.isEmpty(tasks)}" class="muted">Вы ещё не создали заданий.</div>
+        <table th:unless="${#lists.isEmpty(tasks)}" class="table">
+            <thead>
+                <tr><th>Название</th><th>Предмет</th><th>Дедлайн</th><th>Сдач</th><th></th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="t : ${tasks}">
+                    <td th:text="${t.title}"></td>
+                    <td th:text="${t.subject.name}"></td>
+                    <td th:text="${t.deadline != null ? #temporals.format(t.deadline,'dd.MM.yyyy HH:mm') : '—'}"></td>
+                    <td th:text="${#sets.size(t.submissions)}"></td>
+                    <td><a class="btn btn-small" th:href="@{'/teacher/tasks/' + ${t.id} + '/submissions'}">Работы</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

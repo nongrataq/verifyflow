@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('403 Доступ запрещён')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container error-page">
+    <h1>403 — Доступ запрещён</h1>
+    <p>У вас нет прав для просмотра этой страницы.</p>
+    <p><a th:href="@{/}">← На главную</a></p>
+</main>
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

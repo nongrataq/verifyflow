@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Кабинет студента')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<main class="container">
+    <h1>Кабинет студента</h1>
+    <p>Здравствуйте, <strong th:text="${user.fullName}"></strong>!</p>
+
+    <section>
+        <h2>Доступные задания</h2>
+        <div th:if="${#lists.isEmpty(tasks)}" class="muted">Нет активных заданий.</div>
+        <table th:unless="${#lists.isEmpty(tasks)}" class="table">
+            <thead>
+                <tr><th>Название</th><th>Предмет</th><th>Дедлайн</th><th>Макс. балл</th><th></th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="t : ${tasks}">
+                    <td th:text="${t.title}"></td>
+                    <td th:text="${t.subject.name}"></td>
+                    <td th:text="${t.deadline != null ? #temporals.format(t.deadline,'dd.MM.yyyy HH:mm') : '—'}"></td>
+                    <td th:text="${t.maxScore}"></td>
+                    <td><a class="btn btn-small" th:href="@{'/student/task/' + ${t.id}}">Сдать</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Мои работы</h2>
+        <div th:if="${#lists.isEmpty(submissions)}" class="muted">Пока нет сданных работ.</div>
+        <table th:unless="${#lists.isEmpty(submissions)}" class="table">
+            <thead>
+                <tr><th>Задание</th><th>Когда</th><th>Статус</th><th>Оценка</th><th>Ошибок</th><th></th></tr>
+            </thead>
+            <tbody>
+                <tr th:each="s : ${submissions}">
+                    <td th:text="${s.task.title}"></td>
+                    <td th:text="${#temporals.format(s.submittedAt,'dd.MM.yyyy HH:mm')}"></td>
+                    <td><span class="badge"strings.toLowerCase(s.status)}"#strings.toLowerCase(s.status)}" th:text="${s.status}"></span></td>
+                    <td th:text="${s.score != null ? s.score : '—'}"></td>
+                    <td th:text="${s.checkResult != null ? s.checkResult.totalErrors : '—'}"></td>
+                    <td><a class="btn btn-small" th:href="@{'/student/submissions/' + ${s.id}}">Открыть</a></td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+<div th:replace="~{fragments/layout :: scripts}"></div>
+</body>
+</html>
