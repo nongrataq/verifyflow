@@ -1,0 +1,115 @@
+{
+  "info": {
+    "name": "VerifyFlow API",
+    "description": "REST-эндпоинты VerifyFlow. Перед вызовами выполни запрос Login — он заведёт сессию (cookie JSESSIONID), которую Postman дальше шлёт автоматически. Базовый адрес настраивается переменной baseUrl.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "submissionId", "value": "1" },
+    { "key": "xsrf", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "0. Открыть страницу входа (получить CSRF-cookie)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] },
+        "description": "Первый GET. Сервер ставит cookie XSRF-TOKEN, который понадобится для POST-логина."
+      }
+    },
+    {
+      "name": "1. Login (получить сессию)",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const jar = pm.cookies.jar();",
+              "const url = pm.variables.get('baseUrl');",
+              "jar.get(url, 'XSRF-TOKEN', (err, value) => {",
+              "  if (value) pm.variables.set('xsrf', value);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/x-www-form-urlencoded" },
+          { "key": "X-XSRF-TOKEN", "value": "{{xsrf}}" }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "username", "value": "teacher" },
+            { "key": "password", "value": "password" }
+          ]
+        },
+        "url": { "raw": "{{baseUrl}}/login", "host": ["{{baseUrl}}"], "path": ["login"] },
+        "description": "Логин демо-преподавателя. Пароль у всех демо-юзеров — password. CSRF-токен берётся из cookie, выставленной предыдущим запросом."
+      }
+    },
+    {
+      "name": "Получить работу по ID",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/submissions/{{submissionId}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "submissions", "{{submissionId}}"]
+        }
+      }
+    },
+    {
+      "name": "Статус проверки работы",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/submissions/{{submissionId}}/status",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "submissions", "{{submissionId}}", "status"]
+        },
+        "description": "Возвращает статус и сводку ошибок LanguageTool."
+      }
+    },
+    {
+      "name": "Поиск работ (Criteria API)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/submissions/search?status=SUBMITTED&page=0&size=10",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "submissions", "search"],
+          "query": [
+            { "key": "status", "value": "SUBMITTED" },
+            { "key": "taskId", "value": "1", "disabled": true },
+            { "key": "studentId", "value": "3", "disabled": true },
+            { "key": "page", "value": "0" },
+            { "key": "size", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Студенты с высоким числом ошибок",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": {
+          "raw": "{{baseUrl}}/api/v1/stats/students/high-errors?threshold=50",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "v1", "stats", "students", "high-errors"],
+          "query": [{ "key": "threshold", "value": "50" }]
+        },
+        "description": "CriteriaBuilder с подзапросом: студенты со средним числом орфо-ошибок выше порога."
+      }
+    }
+  ]
+}
