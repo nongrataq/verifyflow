@@ -1,0 +1,42 @@
+version: '3.9'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: verifyflow-db
+    environment:
+      POSTGRES_USER: verifyflow
+      POSTGRES_PASSWORD: verifyflow
+      POSTGRES_DB: verifyflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U verifyflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: .
+    container_name: verifyflow-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_URL: jdbc:postgresql://db:5432/verifyflow
+      DB_USER: verifyflow
+      DB_PASSWORD: verifyflow
+      LT_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - app_storage:/app/storage
+      - app_logs:/app/logs
+
+volumes:
+  pg_data:
+  app_storage:
+  app_logs:
