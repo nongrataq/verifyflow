@@ -7,33 +7,55 @@
     <meta name="_csrf" th:content="${_csrf.token}"/>
     <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
     <title th:text="${title} + ' | VerifyFlow'">VerifyFlow</title>
+    <link rel="stylesheet" th:href="@{/css/bootstrap.min.css}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 
-<nav th:fragment="navbar" class="navbar">
-    <div class="navbar-brand">
-        <a th:href="@{/dashboard}">📝 VerifyFlow</a>
-    </div>
-    <div class="navbar-menu" sec:authorize="isAuthenticated()">
-        <span sec:authorize="hasRole('STUDENT')"><a th:href="@{/student}">Мои работы</a></span>
-        <span sec:authorize="hasAnyRole('TEACHER','ADMIN')"><a th:href="@{/teacher}">Задания</a></span>
-        <span sec:authorize="hasAnyRole('TEACHER','ADMIN')"><a th:href="@{/teacher/stats}">Статистика</a></span>
-        <span sec:authorize="hasRole('ADMIN')"><a th:href="@{/admin}">Администрирование</a></span>
-        <span class="user-info">
-            <span sec:authentication="name"></span>
-            <form th:action="@{/logout}" method="post" style="display:inline">
-                <button class="btn-link" type="submit">Выход</button>
-            </form>
-        </span>
+<nav th:fragment="navbar" class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" th:href="@{/dashboard}">📝 VerifyFlow</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav"
+                aria-controls="nav" aria-expanded="false" aria-label="Меню">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="nav" sec:authorize="isAuthenticated()">
+            <ul class="navbar-nav me-auto">
+                <li class="nav-item" sec:authorize="hasRole('STUDENT')">
+                    <a class="nav-link" th:href="@{/student}">Мои работы</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('TEACHER','ADMIN')">
+                    <a class="nav-link" th:href="@{/teacher}">Задания</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasAnyRole('TEACHER','ADMIN')">
+                    <a class="nav-link" th:href="@{/teacher/stats}">Статистика</a>
+                </li>
+                <li class="nav-item" sec:authorize="hasRole('ADMIN')">
+                    <a class="nav-link" th:href="@{/admin}">Администрирование</a>
+                </li>
+            </ul>
+            <div class="d-flex align-items-center gap-2">
+                <span class="avatar" th:text="${#strings.toUpperCase(#strings.substring(#authentication.name,0,1))}">U</span>
+                <div class="text-white lh-1 me-1">
+                    <div class="small fw-semibold" sec:authentication="name">user</div>
+                    <div class="text-white-50" style="font-size: 0.72rem"
+                         th:text="${#authentication.authorities.![authority].contains('ROLE_ADMIN') ? 'Администратор' :
+                                   (#authentication.authorities.![authority].contains('ROLE_TEACHER') ? 'Преподаватель' : 'Студент')}">роль</div>
+                </div>
+                <form th:action="@{/logout}" method="post" class="m-0">
+                    <button class="btn btn-outline-light btn-sm" type="submit">Выйти</button>
+                </form>
+            </div>
+        </div>
     </div>
 </nav>
 
-<footer th:fragment="footer" class="footer">
-    <small>VerifyFlow © 2024–2025 · <a th:href="@{/swagger-ui.html}">API Docs</a></small>
+<footer th:fragment="footer" class="text-center text-muted py-4 mt-5 small">
+    VerifyFlow · <a class="link-secondary" th:href="@{/swagger-ui.html}">Документация API</a>
 </footer>
 
 <div th:fragment="scripts">
+    <script th:src="@{/js/bootstrap.bundle.min.js}"></script>
     <script th:src="@{/js/app.js}"></script>
 </div>
 
