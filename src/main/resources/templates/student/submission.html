@@ -9,7 +9,7 @@
     <h1>Работа к заданию: <span th:text="${submission.task.title}"></span></h1>
     <p class="muted">
         Сдано: <span th:text="${#temporals.format(submission.submittedAt,'dd.MM.yyyy HH:mm')}"></span> ·
-        Статус: <span class="badge"strings.toLowerCase(submission.status)}"#strings.toLowerCase(submission.status)}" th:text="${submission.status}"></span> ·
+        Статус: <span class="badge" th:classappend="'badge-' + ${#strings.toLowerCase(submission.status)}" th:text="${submission.status}"></span> ·
         Оценка: <span th:text="${submission.score != null ? submission.score : '—'}"></span>
     </p>
 

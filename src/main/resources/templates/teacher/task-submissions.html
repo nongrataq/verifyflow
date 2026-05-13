@@ -4,31 +4,39 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container">
-    <p><a th:href="@{/teacher}">← Назад</a></p>
-    <h1 th:text="${'Работы: ' + task.title}"></h1>
+<main class="container py-4">
+    <a class="text-decoration-none" th:href="@{/teacher}">← Назад</a>
+    <h1 class="h3 my-3" th:text="${'Работы: ' + task.title}"></h1>
 
-    <div th:if="${#lists.isEmpty(submissions)}" class="muted">Пока никто не сдал.</div>
-    <table th:unless="${#lists.isEmpty(submissions)}" class="table">
-        <thead>
-            <tr><th>Студент</th><th>Группа</th><th>Когда</th><th>Статус</th><th>Ошибок</th><th>Оценка</th><th></th></tr>
-        </thead>
-        <tbody>
-            <tr th:each="s : ${submissions}">
-                <td th:text="${s.student.fullName}"></td>
-                <td th:text="${s.student.group != null ? s.student.group.name : '—'}"></td>
-                <td th:text="${#temporals.format(s.submittedAt,'dd.MM.yyyy HH:mm')}"></td>
-                <td><span class="badge"strings.toLowerCase(s.status)}"#strings.toLowerCase(s.status)}" th:text="${s.status}"></span></td>
-                <td>
-                    <span th:if="${s.checkResult != null}"
-                          th:text="${s.checkResult.totalErrors + ' (' + s.checkResult.spellingErrors + ' орфо)'}"></span>
-                    <span th:unless="${s.checkResult != null}">—</span>
-                </td>
-                <td th:text="${s.score != null ? s.score : '—'}"></td>
-                <td><a class="btn btn-small" th:href="@{'/teacher/submissions/' + ${s.id}}">Проверить</a></td>
-            </tr>
-        </tbody>
-    </table>
+    <div th:if="${#lists.isEmpty(submissions)}" class="empty-state">
+        <span class="emoji">📭</span>
+        <p class="mb-0 text-muted">Пока никто не сдал работу по этому заданию.</p>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(submissions)}" class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Студент</th><th>Группа</th><th>Когда</th><th>Статус</th><th>Ошибок</th><th>Оценка</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="s : ${submissions}">
+                        <td th:text="${s.student.fullName}"></td>
+                        <td th:text="${s.student.group != null ? s.student.group.name : '—'}"></td>
+                        <td th:text="${#temporals.format(s.submittedAt,'dd.MM.yyyy HH:mm')}"></td>
+                        <td><span class="badge status-badge" th:classappend="'status-' + ${#strings.toLowerCase(s.status)}" th:text="${s.status}"></span></td>
+                        <td>
+                            <span th:if="${s.checkResult != null}"
+                                  th:text="${s.checkResult.totalErrors + ' (' + s.checkResult.spellingErrors + ' орфо)'}"></span>
+                            <span th:unless="${s.checkResult != null}">—</span>
+                        </td>
+                        <td th:text="${s.score != null ? s.score : '—'}"></td>
+                        <td><a class="btn btn-primary btn-sm" th:href="@{'/teacher/submissions/' + ${s.id}}">Проверить</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
