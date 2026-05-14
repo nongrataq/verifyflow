@@ -2,6 +2,7 @@ package com.verifyflow.controller;
 
 import com.verifyflow.dto.SubmissionResponseDto;
 import com.verifyflow.entity.Submission;
+import com.verifyflow.entity.Task;
 import com.verifyflow.security.CustomUserDetails;
 import com.verifyflow.service.SubmissionService;
 import com.verifyflow.service.TaskService;
@@ -17,6 +18,8 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Controller
 @RequestMapping("/student")
@@ -30,9 +33,29 @@ public class StudentController {
     @GetMapping
     public String home(@AuthenticationPrincipal CustomUserDetails principal, Model model) {
         Long id = principal.getId();
+        List<Task> tasks = taskService.findAvailableForStudent(id);
+        List<Submission> submissions = submissionService.findByStudent(id);
+
+        Set<Long> submittedTaskIds = submissions.stream()
+                .map(s -> s.getTask().getId())
+                .collect(Collectors.toSet());
+        long reviewedCount = submissions.stream()
+                .filter(s -> s.getStatus() == Submission.Status.REVIEWED)
+                .count();
+        long returnedCount = submissions.stream()
+                .filter(s -> s.getStatus() == Submission.Status.RETURNED)
+                .count();
+        long pendingCount = tasks.stream()
+                .filter(t -> !submittedTaskIds.contains(t.getId()))
+                .count();
+
         model.addAttribute("user", principal.getUser());
-        model.addAttribute("tasks", taskService.findAvailableForStudent(id));
-        model.addAttribute("submissions", submissionService.findByStudent(id));
+        model.addAttribute("tasks", tasks);
+        model.addAttribute("submissions", submissions);
+        model.addAttribute("submittedTaskIds", submittedTaskIds);
+        model.addAttribute("pendingCount", pendingCount);
+        model.addAttribute("reviewedCount", reviewedCount);
+        model.addAttribute("returnedCount", returnedCount);
         return "student/home";
     }
 
