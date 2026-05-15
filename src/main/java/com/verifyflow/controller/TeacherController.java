@@ -32,8 +32,11 @@ public class TeacherController {
     @GetMapping
     public String home(@AuthenticationPrincipal CustomUserDetails principal, Model model) {
         Long id = principal.getId();
+        var tasks = taskService.findByAuthor(id);
+        int totalSubmissions = tasks.stream().mapToInt(t -> t.getSubmissions().size()).sum();
         model.addAttribute("user", principal.getUser());
-        model.addAttribute("tasks", taskService.findByAuthor(id));
+        model.addAttribute("tasks", tasks);
+        model.addAttribute("totalSubmissions", totalSubmissions);
         return "teacher/home";
     }
 

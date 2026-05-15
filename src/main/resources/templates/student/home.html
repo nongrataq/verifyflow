@@ -1,51 +1,113 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments/layout :: head('Кабинет студента')}"></head>
+<head th:replace="~{fragments/layout :: head('Мои работы')}"></head>
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container">
-    <h1>Кабинет студента</h1>
-    <p>Здравствуйте, <strong th:text="${user.fullName}"></strong>!</p>
+<main class="container py-4">
+    <div class="mb-4">
+        <h1 class="h3">Привет, <span th:text="${user.firstName}">Пётр</span>!</h1>
+        <p class="text-muted mb-0" th:if="${pendingCount gt 0}">
+            У тебя <strong th:text="${pendingCount}">1</strong>
+            <span th:text="${pendingCount == 1 ? 'задание ждёт сдачи' : 'заданий ждут сдачи'}">заданий ждёт сдачи</span>.
+        </p>
+        <p class="text-muted mb-0" th:if="${pendingCount == 0}">Всё сдано, новых заданий пока нет. Можно выдохнуть.</p>
+    </div>
 
-    <section>
-        <h2>Доступные задания</h2>
-        <div th:if="${#lists.isEmpty(tasks)}" class="muted">Нет активных заданий.</div>
-        <table th:unless="${#lists.isEmpty(tasks)}" class="table">
-            <thead>
-                <tr><th>Название</th><th>Предмет</th><th>Дедлайн</th><th>Макс. балл</th><th></th></tr>
-            </thead>
-            <tbody>
-                <tr th:each="t : ${tasks}">
-                    <td th:text="${t.title}"></td>
-                    <td th:text="${t.subject.name}"></td>
-                    <td th:text="${t.deadline != null ? #temporals.format(t.deadline,'dd.MM.yyyy HH:mm') : '—'}"></td>
-                    <td th:text="${t.maxScore}"></td>
-                    <td><a class="btn btn-small" th:href="@{'/student/task/' + ${t.id}}">Сдать</a></td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card stat-card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="display-6" th:text="${pendingCount}">0</div>
+                    <div class="text-muted small text-uppercase">Нужно сдать</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat-card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="display-6" th:text="${#lists.size(submissions)}">0</div>
+                    <div class="text-muted small text-uppercase">Всего сдано</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat-card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="display-6 text-success" th:text="${reviewedCount}">0</div>
+                    <div class="text-muted small text-uppercase">Проверено</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat-card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="display-6 text-danger" th:text="${returnedCount}">0</div>
+                    <div class="text-muted small text-uppercase">На доработку</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <section>
-        <h2>Мои работы</h2>
-        <div th:if="${#lists.isEmpty(submissions)}" class="muted">Пока нет сданных работ.</div>
-        <table th:unless="${#lists.isEmpty(submissions)}" class="table">
-            <thead>
-                <tr><th>Задание</th><th>Когда</th><th>Статус</th><th>Оценка</th><th>Ошибок</th><th></th></tr>
-            </thead>
-            <tbody>
-                <tr th:each="s : ${submissions}">
-                    <td th:text="${s.task.title}"></td>
-                    <td th:text="${#temporals.format(s.submittedAt,'dd.MM.yyyy HH:mm')}"></td>
-                    <td><span class="badge"strings.toLowerCase(s.status)}"#strings.toLowerCase(s.status)}" th:text="${s.status}"></span></td>
-                    <td th:text="${s.score != null ? s.score : '—'}"></td>
-                    <td th:text="${s.checkResult != null ? s.checkResult.totalErrors : '—'}"></td>
-                    <td><a class="btn btn-small" th:href="@{'/student/submissions/' + ${s.id}}">Открыть</a></td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
+    <h2 class="h5 mb-3">Задания</h2>
+
+    <div th:if="${#lists.isEmpty(tasks)}" class="empty-state mb-4">
+        <span class="emoji">📭</span>
+        <p class="mb-1">Пока заданий нет.</p>
+        <p class="text-muted mb-0">Как только преподаватель опубликует работу по твоему предмету, она появится здесь.</p>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(tasks)}" class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-4" th:each="t : ${tasks}">
+            <div class="card task-card shadow-sm border-0">
+                <div class="card-body d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                        <h3 class="h6 mb-0" th:text="${t.title}">Лабораторная</h3>
+                        <span th:if="${submittedTaskIds.contains(t.id)}" class="badge status-badge status-reviewed">Сдано</span>
+                        <span th:unless="${submittedTaskIds.contains(t.id)}" class="badge status-badge status-submitted">К сдаче</span>
+                    </div>
+                    <div class="text-muted small mb-2 d-flex flex-wrap gap-2">
+                        <span th:text="${t.subject.name}">Предмет</span>
+                        <span th:if="${t.deadline != null}" class="text-warning-emphasis"
+                              th:text="'· до ' + ${#temporals.format(t.deadline,'dd.MM.yyyy')}">· до 01.01.2026</span>
+                        <span th:unless="${t.deadline != null}">· без дедлайна</span>
+                    </div>
+                    <p class="task-desc text-muted small" th:if="${t.description}" th:text="${t.description}">Описание</p>
+                    <div class="d-flex justify-content-between align-items-center mt-auto pt-2">
+                        <a class="btn btn-primary btn-sm" th:href="@{'/student/task/' + ${t.id}}"
+                           th:text="${submittedTaskIds.contains(t.id) ? 'Сдать ещё раз' : 'Открыть и сдать'}">Открыть и сдать</a>
+                        <span class="text-muted small">макс. <span th:text="${t.maxScore}">100</span> б.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="h5 mb-3">Мои работы</h2>
+    <div th:if="${#lists.isEmpty(submissions)}" class="empty-state">
+        <span class="emoji">📝</span>
+        <p class="mb-1">Ты ещё ничего не сдавал.</p>
+        <p class="text-muted mb-0">Выбери задание выше, загрузи файл — и работа окажется тут вместе с результатом проверки.</p>
+    </div>
+    <div th:unless="${#lists.isEmpty(submissions)}" class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Задание</th><th>Когда</th><th>Статус</th><th>Оценка</th><th>Ошибок</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="s : ${submissions}">
+                        <td th:text="${s.task.title}"></td>
+                        <td th:text="${#temporals.format(s.submittedAt,'dd.MM.yyyy HH:mm')}"></td>
+                        <td><span class="badge status-badge" th:classappend="'status-' + ${#strings.toLowerCase(s.status)}" th:text="${s.status}"></span></td>
+                        <td th:text="${s.score != null ? s.score : '—'}"></td>
+                        <td th:text="${s.checkResult != null ? s.checkResult.totalErrors : '—'}"></td>
+                        <td><a class="btn btn-outline-secondary btn-sm" th:href="@{'/student/submissions/' + ${s.id}}">Открыть</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
