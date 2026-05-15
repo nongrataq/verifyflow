@@ -4,33 +4,61 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 
-<main class="container">
-    <h1>Кабинет преподавателя</h1>
-    <p>Здравствуйте, <strong th:text="${user.fullName}"></strong>!</p>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Кабинет преподавателя</h1>
+            <p class="text-muted mb-0">Здравствуйте, <strong th:text="${user.fullName}">Иван</strong>!</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/teacher/tasks/new}">+ Новое задание</a>
+    </div>
 
-    <p>
-        <a class="btn btn-primary" th:href="@{/teacher/tasks/new}">+ Создать задание</a>
-        <a class="btn" th:href="@{/teacher/stats}">📊 Статистика орфографии</a>
-    </p>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card stat-card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="display-6" th:text="${#lists.size(tasks)}">0</div>
+                    <div class="text-muted small text-uppercase">Заданий</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card stat-card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <div class="display-6" th:text="${totalSubmissions}">0</div>
+                    <div class="text-muted small text-uppercase">Работ сдано</div>
+                </div>
+            </div>
+        </div>
+    </div>
 
-    <section>
-        <h2>Мои задания</h2>
-        <div th:if="${#lists.isEmpty(tasks)}" class="muted">Вы ещё не создали заданий.</div>
-        <table th:unless="${#lists.isEmpty(tasks)}" class="table">
-            <thead>
-                <tr><th>Название</th><th>Предмет</th><th>Дедлайн</th><th>Сдач</th><th></th></tr>
-            </thead>
-            <tbody>
-                <tr th:each="t : ${tasks}">
-                    <td th:text="${t.title}"></td>
-                    <td th:text="${t.subject.name}"></td>
-                    <td th:text="${t.deadline != null ? #temporals.format(t.deadline,'dd.MM.yyyy HH:mm') : '—'}"></td>
-                    <td th:text="${#sets.size(t.submissions)}"></td>
-                    <td><a class="btn btn-small" th:href="@{'/teacher/tasks/' + ${t.id} + '/submissions'}">Работы</a></td>
-                </tr>
-            </tbody>
-        </table>
-    </section>
+    <h2 class="h5 mb-3">Мои задания</h2>
+
+    <div th:if="${#lists.isEmpty(tasks)}" class="empty-state">
+        <span class="emoji">📋</span>
+        <p class="mb-1">Заданий пока нет.</p>
+        <p class="text-muted">Создайте первое — студенты вашего предмета сразу увидят его у себя.</p>
+        <a class="btn btn-primary mt-2" th:href="@{/teacher/tasks/new}">+ Создать задание</a>
+    </div>
+
+    <div th:unless="${#lists.isEmpty(tasks)}" class="card shadow-sm border-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Название</th><th>Предмет</th><th>Дедлайн</th><th>Сдач</th><th></th></tr>
+                </thead>
+                <tbody>
+                    <tr th:each="t : ${tasks}">
+                        <td th:text="${t.title}"></td>
+                        <td th:text="${t.subject.name}"></td>
+                        <td th:text="${t.deadline != null ? #temporals.format(t.deadline,'dd.MM.yyyy HH:mm') : '—'}"></td>
+                        <td><span class="badge text-bg-secondary" th:text="${#sets.size(t.submissions)}">0</span></td>
+                        <td><a class="btn btn-outline-secondary btn-sm" th:href="@{'/teacher/tasks/' + ${t.id} + '/submissions'}">Работы</a></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </main>
 
 <footer th:replace="~{fragments/layout :: footer}"></footer>
