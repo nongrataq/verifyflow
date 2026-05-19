@@ -9,6 +9,7 @@ import com.verifyflow.repository.TaskRepository;
 import com.verifyflow.repository.UserRepository;
 import com.verifyflow.service.FileStorageService;
 import com.verifyflow.service.SubmissionService;
+import com.verifyflow.service.AuditService;
 import com.verifyflow.util.api.CheckSummary;
 import com.verifyflow.util.api.LanguageToolClient;
 import com.verifyflow.util.extractor.TextExtractorRegistry;
@@ -38,6 +39,7 @@ public class SubmissionServiceImpl implements SubmissionService {
     private final FileStorageService fileStorage;
     private final TextExtractorRegistry extractorRegistry;
     private final LanguageToolClient languageToolClient;
+    private final AuditService auditService;
 
     @Override
     public Submission upload(Long taskId, Long studentId, String notes, MultipartFile[] files) {
@@ -110,6 +112,8 @@ public class SubmissionServiceImpl implements SubmissionService {
 
         Submission saved = submissionRepository.save(submission);
         log.info("Сохранена работа id={} с {} файлами", saved.getId(), saved.getAttachments().size());
+        auditService.record("SUBMISSION_UPLOADED", studentId, student.getUsername(),
+                "Сдана работа по заданию \"" + task.getTitle() + "\", файлов: " + saved.getAttachments().size());
         return saved;
     }
 
@@ -181,6 +185,8 @@ public class SubmissionServiceImpl implements SubmissionService {
         }
         if (status != null) s.setStatus(status);
         s.setReviewedAt(LocalDateTime.now());
+        auditService.record("SUBMISSION_REVIEWED", s.getStudent().getId(), s.getStudent().getUsername(),
+                "Работа по \"" + s.getTask().getTitle() + "\" оценена: " + s.getScore() + ", статус " + s.getStatus());
         return s;
     }
 
