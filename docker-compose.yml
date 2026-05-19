@@ -18,17 +18,33 @@ services:
       timeout: 5s
       retries: 5
 
+  mongo:
+    image: mongo:7
+    container_name: verifyflow-mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   app:
     build: .
     container_name: verifyflow-app
     depends_on:
       db:
         condition: service_healthy
+      mongo:
+        condition: service_healthy
     environment:
       SPRING_PROFILES_ACTIVE: docker
       DB_URL: jdbc:postgresql://db:5432/verifyflow
       DB_USER: verifyflow
       DB_PASSWORD: verifyflow
+      MONGO_URI: mongodb://mongo:27017/verifyflow
       LT_ENABLED: "true"
     ports:
       - "8080:8080"
@@ -38,5 +54,6 @@ services:
 
 volumes:
   pg_data:
+  mongo_data:
   app_storage:
   app_logs:

@@ -1,6 +1,7 @@
 package com.verifyflow.controller;
 
 import com.verifyflow.security.CustomUserDetails;
+import com.verifyflow.service.AuditService;
 import com.verifyflow.service.ReferenceDataService;
 import com.verifyflow.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,7 @@ public class AdminController {
 
     private final UserService userService;
     private final ReferenceDataService referenceDataService;
+    private final AuditService auditService;
 
     @GetMapping
     public String home(@AuthenticationPrincipal CustomUserDetails principal, Model model) {
@@ -28,6 +30,7 @@ public class AdminController {
         model.addAttribute("users", userService.findAll());
         model.addAttribute("subjects", referenceDataService.allSubjects());
         model.addAttribute("groups", referenceDataService.allGroups());
+        model.addAttribute("auditEvents", auditService.recent(30));
         return "admin/home";
     }
 
