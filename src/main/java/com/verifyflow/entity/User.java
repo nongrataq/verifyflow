@@ -56,6 +56,12 @@ public class User {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "auth_provider", length = 32)
+    private String authProvider;
+
+    @Column(name = "provider_id", length = 64)
+    private String providerId;
+
     @PrePersist
     void prePersist() {
         if (createdAt == null) createdAt = LocalDateTime.now();

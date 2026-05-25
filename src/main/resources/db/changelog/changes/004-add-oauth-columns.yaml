@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-add-oauth-columns
+      author: verifyflow
+      changes:
+        - addColumn:
+            tableName: users
+            columns:
+              - column: { name: auth_provider, type: VARCHAR(32) }
+              - column: { name: provider_id, type: VARCHAR(64) }
+        - createIndex:
+            tableName: users
+            indexName: idx_users_provider
+            columns:
+              - column: { name: auth_provider }
+              - column: { name: provider_id }
