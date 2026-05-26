@@ -41,6 +41,7 @@ class SubmissionServiceImplTest {
     @Mock FileStorageService fileStorage;
     @Mock TextExtractorRegistry extractorRegistry;
     @Mock LanguageToolClient languageToolClient;
+    @Mock com.verifyflow.service.AuditService auditService;
 
     @InjectMocks SubmissionServiceImpl service;
 
