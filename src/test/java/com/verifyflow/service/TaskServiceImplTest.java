@@ -96,7 +96,7 @@ class TaskServiceImplTest {
     @Test
     void update_changesFields() {
         Task existing = Task.builder().id(5L).title("старое").maxScore(100).subject(subject).build();
-        when(taskRepository.findById(5L)).thenReturn(Optional.of(existing));
+        when(taskRepository.findByIdWithSubject(5L)).thenReturn(Optional.of(existing));
         when(subjectRepository.findById(10L)).thenReturn(Optional.of(subject));
 
         dto.setTitle("новое название");
@@ -109,7 +109,7 @@ class TaskServiceImplTest {
 
     @Test
     void update_notFound_throws() {
-        when(taskRepository.findById(5L)).thenReturn(Optional.empty());
+        when(taskRepository.findByIdWithSubject(5L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.update(5L, dto))
                 .isInstanceOf(ResourceNotFoundException.class);
@@ -118,7 +118,7 @@ class TaskServiceImplTest {
     @Test
     void update_subjectNotFound_throws() {
         Task existing = Task.builder().id(5L).title("старое").build();
-        when(taskRepository.findById(5L)).thenReturn(Optional.of(existing));
+        when(taskRepository.findByIdWithSubject(5L)).thenReturn(Optional.of(existing));
         when(subjectRepository.findById(10L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.update(5L, dto))
@@ -128,7 +128,7 @@ class TaskServiceImplTest {
     @Test
     void delete_existing_deletes() {
         Task existing = Task.builder().id(5L).build();
-        when(taskRepository.findById(5L)).thenReturn(Optional.of(existing));
+        when(taskRepository.findByIdWithSubject(5L)).thenReturn(Optional.of(existing));
 
         service.delete(5L);
 
@@ -137,7 +137,7 @@ class TaskServiceImplTest {
 
     @Test
     void delete_notFound_throws() {
-        when(taskRepository.findById(5L)).thenReturn(Optional.empty());
+        when(taskRepository.findByIdWithSubject(5L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.delete(5L))
                 .isInstanceOf(ResourceNotFoundException.class);
@@ -145,7 +145,7 @@ class TaskServiceImplTest {
 
     @Test
     void getById_notFound_throws() {
-        when(taskRepository.findById(5L)).thenReturn(Optional.empty());
+        when(taskRepository.findByIdWithSubject(5L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.getById(5L))
                 .isInstanceOf(ResourceNotFoundException.class);

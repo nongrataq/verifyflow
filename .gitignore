@@ -9,5 +9,4 @@ storage/
 .vscode/
 .DS_Store
 HELP.md
-.history-assets/
-build-git-history.sh
+.env

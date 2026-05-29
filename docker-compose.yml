@@ -39,13 +39,10 @@ services:
         condition: service_healthy
       mongo:
         condition: service_healthy
+    env_file:
+      - .env
     environment:
-      SPRING_PROFILES_ACTIVE: docker
-      DB_URL: jdbc:postgresql://db:5432/verifyflow
-      DB_USER: verifyflow
-      DB_PASSWORD: verifyflow
-      MONGO_URI: mongodb://mongo:27017/verifyflow
-      LT_ENABLED: "true"
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-docker}
     ports:
       - "8080:8080"
     volumes:

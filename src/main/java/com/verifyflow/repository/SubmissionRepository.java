@@ -15,15 +15,34 @@ import java.util.Optional;
 @Repository
 public interface SubmissionRepository extends JpaRepository<Submission, Long>, SubmissionRepositoryCustom {
 
-    List<Submission> findByStudentId(Long studentId);
-
-    List<Submission> findByTaskId(Long taskId);
+    @Query("""
+           SELECT DISTINCT s FROM Submission s
+             JOIN FETCH s.task
+             JOIN FETCH s.student st
+             LEFT JOIN FETCH st.group
+             LEFT JOIN FETCH s.checkResult
+             LEFT JOIN FETCH s.attachments
+            WHERE s.student.id = :studentId
+            ORDER BY s.submittedAt DESC
+           """)
+    List<Submission> findByStudentId(@Param("studentId") Long studentId);
 
     @Query("""
            SELECT s FROM Submission s
+             JOIN FETCH s.student st
+             LEFT JOIN FETCH st.group
+             LEFT JOIN FETCH s.checkResult
+            WHERE s.task.id = :taskId
+            ORDER BY s.submittedAt DESC
+           """)
+    List<Submission> findByTaskId(@Param("taskId") Long taskId);
+
+    @Query("""
+           SELECT DISTINCT s FROM Submission s
              JOIN FETCH s.task t
              JOIN FETCH s.student
              LEFT JOIN FETCH s.checkResult
+             LEFT JOIN FETCH s.attachments
             WHERE s.id = :id
            """)
     Optional<Submission> findByIdWithDetails(@Param("id") Long id);

@@ -53,7 +53,6 @@ public class SubmissionRestController {
             @RequestParam(required = false) LocalDateTime from,
             @RequestParam(required = false) LocalDateTime to,
             Pageable pageable) {
-        return submissionService.search(taskId, studentId, teacherId, status, from, to, pageable)
-                .map(submissionService::toDto);
+        return submissionService.searchDto(taskId, studentId, teacherId, status, from, to, pageable);
     }
 }

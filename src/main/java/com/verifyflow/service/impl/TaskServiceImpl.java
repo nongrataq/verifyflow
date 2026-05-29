@@ -71,7 +71,7 @@ public class TaskServiceImpl implements TaskService {
     @Override
     @Transactional(readOnly = true)
     public Task getById(Long id) {
-        return taskRepository.findById(id)
+        return taskRepository.findByIdWithSubject(id)
                 .orElseThrow(() -> ResourceNotFoundException.of("Task", id));
     }
 

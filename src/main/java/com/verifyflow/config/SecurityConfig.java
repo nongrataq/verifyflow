@@ -2,6 +2,7 @@ package com.verifyflow.config;
 
 import com.verifyflow.security.CustomUserDetailsService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -59,7 +60,6 @@ public class SecurityConfig {
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .csrfTokenRequestHandler(csrfHandler)
-                        // REST API публичные read-only методы — без CSRF
                         .ignoringRequestMatchers(new AntPathRequestMatcher("/api/v1/public/**"))
                 )
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED))
@@ -100,7 +100,7 @@ public class SecurityConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
-            @org.springframework.beans.factory.annotation.Value("${verifyflow.cors.allowed-origins:http://localhost:8080}") String origins) {
+            @Value("${verifyflow.cors.allowed-origins:http://localhost:8080}") String origins) {
         CorsConfiguration cfg = new CorsConfiguration();
         cfg.setAllowedOrigins(java.util.Arrays.asList(origins.split(",")));
         cfg.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));

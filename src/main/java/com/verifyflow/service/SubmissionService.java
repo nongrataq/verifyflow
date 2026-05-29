@@ -19,6 +19,10 @@ public interface SubmissionService {
                             Submission.Status status,
                             LocalDateTime from, LocalDateTime to,
                             Pageable pageable);
+    Page<SubmissionResponseDto> searchDto(Long taskId, Long studentId, Long teacherId,
+                                          Submission.Status status,
+                                          LocalDateTime from, LocalDateTime to,
+                                          Pageable pageable);
     Submission review(Long id, Integer score, Submission.Status status);
     void delete(Long id);
 }

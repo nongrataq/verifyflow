@@ -160,7 +160,7 @@ class SubmissionServiceImplTest {
 
     @Test
     void review_validScore_setsFields() {
-        Submission s = Submission.builder().id(5L).task(task).build();
+        Submission s = Submission.builder().id(5L).task(task).student(student).build();
         when(submissionRepository.findByIdWithDetails(5L)).thenReturn(Optional.of(s));
 
         Submission result = service.review(5L, 85, Submission.Status.REVIEWED);
@@ -172,7 +172,7 @@ class SubmissionServiceImplTest {
 
     @Test
     void review_nullScore_doesNotChangeScore() {
-        Submission s = Submission.builder().id(5L).task(task).score(40).build();
+        Submission s = Submission.builder().id(5L).task(task).student(student).score(40).build();
         when(submissionRepository.findByIdWithDetails(5L)).thenReturn(Optional.of(s));
 
         Submission result = service.review(5L, null, Submission.Status.RETURNED);

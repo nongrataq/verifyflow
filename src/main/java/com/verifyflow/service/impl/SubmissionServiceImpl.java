@@ -175,6 +175,15 @@ public class SubmissionServiceImpl implements SubmissionService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Page<SubmissionResponseDto> searchDto(Long taskId, Long studentId, Long teacherId,
+                                                 Submission.Status status,
+                                                 LocalDateTime from, LocalDateTime to,
+                                                 Pageable pageable) {
+        return search(taskId, studentId, teacherId, status, from, to, pageable).map(this::toDto);
+    }
+
+    @Override
     public Submission review(Long id, Integer score, Submission.Status status) {
         Submission s = getById(id);
         if (score != null) {

@@ -12,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 
@@ -26,12 +27,12 @@ public class FileController {
     private final FileStorageService storage;
 
     @GetMapping("/files/{id}")
+    @Transactional(readOnly = true)
     public ResponseEntity<Resource> download(@PathVariable Long id,
                                              @AuthenticationPrincipal CustomUserDetails principal) {
-        Attachment att = attachmentRepository.findById(id)
+        Attachment att = attachmentRepository.findByIdWithOwner(id)
                 .orElseThrow(() -> ResourceNotFoundException.of("Attachment", id));
 
-        // простое правило: студент может скачивать только свои файлы; преподаватели/админы — любые
         Long ownerId = att.getSubmission().getStudent().getId();
         boolean isOwner = principal != null && principal.getId().equals(ownerId);
         boolean isPrivileged = principal != null
