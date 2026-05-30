@@ -51,8 +51,6 @@ public class SubmissionServiceImpl implements SubmissionService {
         User student = userRepository.findById(studentId)
                 .orElseThrow(() -> ResourceNotFoundException.of("User", studentId));
 
-        // При желании можно запретить повторную отправку, но ТЗ не требует
-
         Submission submission = Submission.builder()
                 .task(task)
                 .student(student)

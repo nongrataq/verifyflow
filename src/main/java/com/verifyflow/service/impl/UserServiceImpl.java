@@ -10,6 +10,7 @@ import com.verifyflow.exception.ResourceNotFoundException;
 import com.verifyflow.repository.GroupRepository;
 import com.verifyflow.repository.RoleRepository;
 import com.verifyflow.repository.UserRepository;
+import com.verifyflow.service.AuditService;
 import com.verifyflow.service.UserService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +32,7 @@ public class UserServiceImpl implements UserService {
     private final RoleRepository roleRepository;
     private final GroupRepository groupRepository;
     private final PasswordEncoder passwordEncoder;
+    private final AuditService auditService;
 
     @Override
     public User register(RegistrationDto dto, String roleName) {
@@ -90,6 +92,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<User> findAllWithGroup() {
+        return userRepository.findAllWithGroup();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<User> findStudents() {
         return userRepository.findAllByRoleName(Role.ROLE_STUDENT);
     }
@@ -104,5 +112,24 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public List<StudentErrorStatsDto> findStudentsWithHighErrorRate(double threshold) {
         return userRepository.findStudentsWithAvgSpellingErrorsAbove(threshold);
+    }
+
+    @Override
+    public void assignGroup(Long userId, Long groupId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> ResourceNotFoundException.of("User", userId));
+
+        Group group = null;
+        if (groupId != null) {
+            group = groupRepository.findById(groupId)
+                    .orElseThrow(() -> ResourceNotFoundException.of("Group", groupId));
+        }
+
+        user.setGroup(group);
+        userRepository.save(user);
+
+        auditService.record("GROUP_ASSIGNED", user.getId(), user.getUsername(),
+                group != null ? "Назначена группа " + group.getName() : "Группа снята");
+        log.info("Пользователю id={} назначена группа id={}", userId, groupId);
     }
 }

@@ -37,4 +37,16 @@ public interface UserRepository extends JpaRepository<User, Long>, UserRepositor
             WHERE u.id = :id
            """)
     Optional<User> findByIdWithDetails(@Param("id") Long id);
+
+    /**
+     * Все пользователи с подгруженной группой одним запросом.
+     * Нужно для админки: группа LAZY, а open-in-view=false, поэтому
+     * подтягиваем её заранее, чтобы не словить LazyInitializationException во view.
+     */
+    @Query("""
+           SELECT u FROM User u
+             LEFT JOIN FETCH u.group
+            ORDER BY u.id
+           """)
+    List<User> findAllWithGroup();
 }

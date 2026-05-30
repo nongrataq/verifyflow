@@ -11,7 +11,9 @@ public interface UserService {
     User getById(Long id);
     User getByUsername(String username);
     List<User> findAll();
+    List<User> findAllWithGroup();
     List<User> findStudents();
     List<User> findTeachers();
     List<StudentErrorStatsDto> findStudentsWithHighErrorRate(double threshold);
+    void assignGroup(Long userId, Long groupId);
 }
