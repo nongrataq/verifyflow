@@ -10,6 +10,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -27,7 +28,7 @@ public class AdminController {
     @GetMapping
     public String home(@AuthenticationPrincipal CustomUserDetails principal, Model model) {
         model.addAttribute("user", principal.getUser());
-        model.addAttribute("users", userService.findAll());
+        model.addAttribute("users", userService.findAllWithGroup());
         model.addAttribute("subjects", referenceDataService.allSubjects());
         model.addAttribute("groups", referenceDataService.allGroups());
         model.addAttribute("auditEvents", auditService.recent(30));
@@ -47,6 +48,14 @@ public class AdminController {
                               @RequestParam(required = false) String description,
                               @RequestParam(required = false) Integer year) {
         referenceDataService.createGroup(name, description, year);
+        return "redirect:/admin";
+    }
+
+    /** Назначить студенту учебную группу (пустое значение — снять группу). */
+    @PostMapping("/users/{id}/group")
+    public String assignGroup(@PathVariable Long id,
+                              @RequestParam(required = false) Long groupId) {
+        userService.assignGroup(id, groupId);
         return "redirect:/admin";
     }
 }
